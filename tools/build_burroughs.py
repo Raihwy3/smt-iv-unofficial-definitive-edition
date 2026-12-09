@@ -65,7 +65,7 @@ def read_ips_records(data):
         raise ValueError('Unexpected IPS trailer')
 
 
-def build(dump, output, cstick=False, full=False, runtime=False):
+def build(dump, output, cstick=False, full=False, runtime=False, skip_neutral_quests=False):
     if runtime and not full:raise ValueError("Runtime resources require full Settings")
     if full and not cstick: raise ValueError("Full Settings requires the native C-stick extension")
     analyze(dump)
@@ -79,7 +79,7 @@ def build(dump, output, cstick=False, full=False, runtime=False):
         raise ValueError('Settings hook padding is not empty')
     output.mkdir(parents=True, exist_ok=True)
     objects = []
-    for source in ('menu_controller.c', 'config_adapter.c') + (('cstick.c',) if cstick else ()) + (('full_settings.c','fps_control.c','offline_addons.c','gameplay_options.c','save_slots.c','camera_options.c','preferences.c') if full else ()) + (('runtime_ui.c',) if runtime else ()):
+    for source in ('menu_controller.c', 'config_adapter.c') + (('cstick.c',) if cstick else ()) + (('full_settings.c','fps_control.c','offline_addons.c','gameplay_options.c','save_slots.c','camera_options.c','preferences.c','champion_quests.c') if full else ()) + (('runtime_ui.c',) if runtime else ()):
         obj = output / (Path(source).stem + '.o')
         subprocess.run([str(ARM / 'arm-none-eabi-gcc'), '-DSMT_NATIVE_MENU', *(['-DSMT_FULL_SETTINGS'] if full else []), *(['-DSMT_RUNTIME_ASSETS'] if runtime else []), '-std=c11', '-Wall', '-Wextra', '-Werror',
                         '-Os', '-flto', '-mcpu=mpcore', '-marm', '-mfloat-abi=hard', '-mfpu=vfp',
@@ -110,6 +110,7 @@ def build(dump, output, cstick=False, full=False, runtime=False):
              'smt_settings_object_bytes', 'smt_settings_layout'] + (['smt_input_frame','smt_input_exit','smt_camera_key','smt_attack_input'] if cstick else []) + (['smt_open_graphics','smt_open_controls','smt_open_audio','smt_open_gameplay','smt_open_partner','smt_icon_graphics','smt_icon_controls','smt_icon_audio','smt_icon_gameplay','smt_icon_partner','smt_title_settings_begin','smt_title_settings_update','smt_title_settings_draw','smt_world_look_speed','smt_field_look_speed','smt_ghosting_uv','smt_bloom_left','smt_bloom_right','smt_camera_option','smt_camera_set_option','smt_camera_pitch_hook','smt_camera_view_hook','smt_menu_input']+[s['wrapper'] for s in fps_sites] if full else [])
     if runtime:roots+=['smt_runtime_table','smt_runtime_layout','smt_runtime_label']
     if full:roots+=['smt_addons_begin','smt_addons_update','smt_addons_draw','smt_title_addons_top','smt_camp_top_hook','smt_gameplay_apply','smt_battle_partner_hook','smt_charon_fee_hook','smt_estoma_body_hook','smt_has_pierce_hook','smt_smirk_def_hook','smt_smirk_hit_r0_hook','smt_smirk_hit_r1_hook','smt_weak_strip_smirk_hook','smt_skill_exec_hook','smt_phys_stat_hook','smt_heal_smirk_hook','smt_ailment_smirk_hook','smt_diff_params_hook','smt_scissor_wide_hook','smt_talk_load_hook','smt_save_exists_hook','smt_save_read_hook','smt_save_write_hook','smt_save_check_hook','smt_saveload_update_hook','smt_saveload_draw_hook']
+    if full: roots += ['smt_champion_quests_draw', 'smt_champion_quests_draw_list', 'smt_champion_quests_update', 'smt_champion_quest_location', 'smt_champion_detail_body', 'smt_champion_header_sprite', 'smt_champion_row_status', 'smt_champion_rank_hook']
     subprocess.run([str(ARM / 'arm-none-eabi-gcc'), '-Os', '-flto', '-nostdlib',
                     '-mcpu=mpcore', '-marm', '-mfloat-abi=hard', '-mfpu=vfp',
                     '-Wl,--gc-sections',
@@ -148,6 +149,13 @@ def build(dump, output, cstick=False, full=False, runtime=False):
         struct.pack_into('<I', patched, offset, replacement)
         edits.append(dict(address=f'0x{address:x}', reason=reason))
 
+    if skip_neutral_quests:
+        # This call is inside the Neutral champion ranking routine, after
+        # the story flag check. Supply 100% to its normal rank-one path.
+        site = 0x287818
+        word(site, branch(site, 0x2c6140, True), 0xe3a00064,
+             'Allow Neutral champion rank without Challenge Quest completion')
+
     if runtime:
         word(0x2c0f18,0xe3500043,branch(0x2c0f18,syms['smt_runtime_table']),'Extend native command/title tables in memory')
         word(0x2bf724,0xe92d4010,branch(0x2bf724,syms['smt_runtime_layout']),'Align native Settings icon drawing and touch positions')
@@ -158,6 +166,35 @@ def build(dump, output, cstick=False, full=False, runtime=False):
     word(0x18B68C, 0xE3A030BC, 0xE3A03000 | size, 'Allocate native panel plus private Settings state')
     word(0x18B6A8, 0xE3A010BC, 0xE3A01000 | size, 'Clear the complete enlarged panel')
     if full:
+        site = 0x1ad9ec
+        word(site, branch(site, 0x197d2c, True), branch(site, syms['smt_champion_quests_draw'], True),
+             'Show the Champion Quest checklist in the native quest screen')
+        site = 0x1ddc6c
+        word(site, branch(site, 0x1a6c88, True), branch(site, syms['smt_champion_quests_draw_list'], True),
+             'Use the native Challenge Quest list for the champion checklist')
+        word(0x26a4cc, 0x1955bc, syms['smt_champion_quests_update'],
+             'Switch between the normal quest log and the Champion Quest view')
+        word(0x198078, 0xe28f1080, 0xe59d3098,
+             'Pass the actual selected quest ID to the native client formatter')
+        site = 0x1a6d94
+        word(site, branch(site, 0x2bf4b4, True), branch(site, syms['smt_champion_header_sprite'], True),
+             'Draw Champion Quest header in place of Challenge Quest when tracker is open')
+        for site in (0x1a6e40, 0x1a7264):
+            word(site, branch(site, 0x1af748, True), branch(site, syms['smt_champion_row_status'], True),
+                 'Suppress native Closed badge and show Available for listed Champion Quests')
+        site = 0x1980c4
+        word(site, 0xe320f000, branch(site, syms['smt_champion_detail_body'], True),
+             'Show pickup location alone for unaccepted Champion Quests')
+        if not skip_neutral_quests:
+            site = 0x287818
+            word(site, branch(site, 0x2c6140, True), branch(site, syms['smt_champion_rank_hook'], True),
+                 'Optionally bypass Neutral Champion Quest rank requirement via Gameplay Settings')
+        formatter = 0x2be850
+        site = 0x198080
+        displacement = formatter - site - 8
+        original = 0xfa000000 | ((displacement >> 2) & 0x00ffffff) | ((displacement & 2) << 23)
+        word(site, original, branch(site, syms['smt_champion_quest_location'], True),
+             'Hide client spoiler for unaccepted Champion Quests in the native detail field')
         word(0x1ea208,0x0a000039,fps_branch(0x1ea208,0x1ea1f8,cond=0),
              'Open installed add-on content locally using the native title panel')
         for command,name in ((29,'graphics'),(30,'controls'),(31,'audio'),(32,'gameplay'),(35,'partner')):
@@ -408,9 +445,12 @@ if __name__ == '__main__':
     parser.add_argument('--runtime-assets',action='store_true',help='Use native resources in memory; install no RomFS files')
     parser.add_argument('--cstick',action='store_true',help='Add native New 3DS C-stick camera input and extension ExHeader')
     parser.add_argument('--full-settings',action='store_true',help='Shared display/look/audio Settings at camp and title')
+    parser.add_argument('--skip-neutral-quests', action='store_true',
+                        help='Make Challenge Quests optional for the Neutral champion requirement')
     args = parser.parse_args()
     if args.full_settings: args.cstick=True
-    build(args.dump, args.output, args.cstick,args.full_settings,args.runtime_assets)
+    build(args.dump, args.output, args.cstick, args.full_settings, args.runtime_assets,
+          skip_neutral_quests=args.skip_neutral_quests)
     if args.runtime_assets:
         subprocess.run([sys.executable,str(ROOT/'tests/check_runtime_ui.py'),'--dump',str(args.dump),'--build',str(args.output)],check=True)
     subprocess.run([sys.executable, str(ROOT / ('tests/check_full_settings.py' if args.full_settings else 'tests/check_burroughs.py')),

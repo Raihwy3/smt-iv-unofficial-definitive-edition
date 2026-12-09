@@ -100,3 +100,20 @@ smt_bottom_bar_set = 0x2b87f4;
 smt_get_difficulty_raw = 0x2976f0;
 smt_set_difficulty_raw = 0x195408;
 smt_diff_table_raw = 0x439ae8;
+
+/* Native Burroughs Challenge Quest detail and read-only state queries. */
+smt_quest_draw_details = 0x197d2c;
+smt_champion_story_flag = 0x2c0bfc;
+smt_challenge_quest_row = 0x2b6760;
+smt_challenge_quest_state = 0x240e7c;
+smt_quest_draw_list = 0x1a6c88;
+smt_quest_update = 0x1955bc;
+smt_quest_menu = 0x43dd50;
+smt_quest_format_thumb = 0x2be851;
+smt_quest_load_details = 0x290118;
+smt_quest_after_detail_body = 0x1984b8;
+smt_quest_layout_elem = 0x2bf724;
+smt_quest_scroll_keys = 0x29f2e0;
+smt_quest_scroll_touch = 0x29f8e0;
+smt_quest_row_status = 0x1af748;
+smt_champion_rank_raw = 0x2c6140;

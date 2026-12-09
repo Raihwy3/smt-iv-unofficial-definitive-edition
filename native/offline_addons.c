@@ -413,23 +413,9 @@ static unsigned divide(unsigned value,unsigned divisor) {
     while(value>=divisor){value-=divisor;result++;}
     return result;
 }
+extern void smt_draw_quad(unsigned,unsigned,unsigned,unsigned,int,int,unsigned,unsigned,unsigned,unsigned);
 static void draw_sized(unsigned bank,unsigned id,int x,int y,unsigned w,unsigned h,unsigned layer,unsigned flags) {
-    const unsigned char *original=smt_native_layout(bank,id);
-    void *resource=smt_sprite_resource(bank,id);
-    if(!original || !resource)return;
-    unsigned char descriptor[20],primitive[80];unsigned options[16];
-    const unsigned char *source=*(const unsigned char **)(original+12);
-    if(!source)return;
-    for(unsigned i=0;i<20;i++)descriptor[i]=original[i];
-    for(unsigned i=0;i<80;i++)primitive[i]=source[i];
-    if(flags) { *(short *)(descriptor+8)=0; *(short *)(descriptor+10)=0; }
-    *(unsigned short *)(primitive+0)=(unsigned short)w;
-    *(unsigned short *)(primitive+2)=(unsigned short)h;
-    *(void **)(descriptor+12)=primitive;
-    for(unsigned i=0;i<16;i++)options[i]=0;
-    options[0]=2|flags;options[1]=(unsigned)x;options[2]=(unsigned)y;
-    options[3]=layer;options[5]=w;options[6]=h;options[11]=0x10001;
-    smt_native_sprite_descriptor(resource,descriptor,options);
+    smt_draw_quad(bank,id,0,0,x,y,w,h,layer,flags?2u:4u);
 }
 static unsigned format_uint(char *out,U value) {
     char rev[16];unsigned n=0,at=0;

@@ -16,7 +16,7 @@ EU_ID = '0004000000141C00'
 ADDRESS = re.compile(r'0[xX]([0-9a-fA-F]{6,8})(?![0-9a-fA-F])')
 
 
-def build(dump, output, version='update', sd_loader=False):
+def build(dump, output, version='update', sd_loader=False, skip_neutral_quests=False):
     region = 'us10' if version == 'base' else 'us11'
     port = json.loads((ROOT / f'ports/{region}.json').read_text())
     code = (dump / 'exefs/code.bin').read_bytes()
@@ -64,7 +64,8 @@ def build(dump, output, version='update', sd_loader=False):
             old_payload.unlink()
     subprocess.run([sys.executable, str(stage / 'tools/build_burroughs.py'),
                     '--dump', str(dump), '--output', str(output),
-                    '--full-settings', '--runtime-assets'], check=True)
+                    '--full-settings', '--runtime-assets',
+                    *(['--skip-neutral-quests'] if skip_neutral_quests else [])], check=True)
     if version == 'base':
         subprocess.run([sys.executable, str(ROOT / 'tests/check_us_mutex.py'),
                         '--dump', str(dump), '--build', str(output)], check=True)
@@ -123,12 +124,15 @@ def main():
     parser.add_argument('--dump', type=Path)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--sd-loader', action='store_true', help='Load our code from SD without replacing the game ExHeader')
+    parser.add_argument('--skip-neutral-quests', action='store_true',
+                        help='Make Challenge Quests optional for the Neutral champion requirement')
     args = parser.parse_args()
     try:
         region = 'us10' if args.version == 'base' else 'us11'
         dump = args.dump or ROOT / 'local' / region
         output = args.output or ROOT / 'build' / region
-        build(dump.resolve(), output.resolve(), args.version, args.sd_loader)
+        build(dump.resolve(), output.resolve(), args.version, args.sd_loader,
+              skip_neutral_quests=args.skip_neutral_quests)
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
         parser.exit(1, f'error: {error}\n')
 

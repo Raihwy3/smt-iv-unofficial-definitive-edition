@@ -98,6 +98,15 @@ The USA builder requires executable SHA-256:
 to the matching USA executable. The builder generates regional sources under
 the build directory and runs the same nine suites. The base build also checks
 the native mutex call that crashed when an update patch was used on a base game.
+
+Optional Neutral route patch
+
+Pass `--skip-neutral-quests` to the regional build command above to waive
+the Challenge Quest requirement for champion rank in The Great Spirit of Hope.
+The game's normal champion event and Chalice progression still apply. The
+patch changes the champion ranking calculation and leaves individual quest
+completion records and rewards intact. Omit the flag for the original
+champion requirement.
 FPS code uses a separate map for each executable.
 
 Checks execute ARM hooks for menu navigation, drawing positions, touch, rendering,

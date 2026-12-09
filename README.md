@@ -69,6 +69,7 @@ All gameplay mechanics are toggleable individually (`Original` / `Apocalypse` or
 - **App Costs**: Halves all Gauntlet App Point costs (live-toggleable).
 - **Passive Estoma**: Walking into lower-level non-event enemies banishes them automatically while Estoma Sword is active.
 - **Free Charon Revive**: Revive at the River Styx for 0 Macca.
+- **Skip Champion Quests** *(Title Screen Settings only, Off by default)*: Bypass the 18-quest Champion Tournament requirement for the Neutral ending.
 
 ### Difficulty (`Y → Burroughs → Difficulty`)
 
@@ -92,6 +93,18 @@ Extends both the **Title Load** screen and in-game **Burroughs Save / Load** men
 ### Offline Add-On Content
 
 Replaces the defunct Nintendo eShop **Add-On Content** menu on the title screen with an offline viewer that reads your locally installed DLC directly via 3DS FS IPC, displaying each installed add-on's name, category, description, and block size without requiring an internet connection.
+
+### Champion Quest Checklist
+
+After the Hunter Association introduces the Champion Tournament on the Neutral
+route, **Burroughs → Quests → Challenge Quest** adds a **(Y) Switch** button on
+the bottom bar. Press **Y** (or tap **(Y) Switch**) to switch to the
+**Champion Quest** list showing all 18 mandatory Neutral-route Challenge Quests.
+Accepted and completed quests show their normal status and full details;
+unaccepted quests mask Client, Reward, and Task as `???`, show **Available** in
+the Status column once listed on a board, and display a brief spoiler-free
+pickup location hint. Browse with the D-pad or touch screen, and press **Y** or
+**B** to return to the normal Challenge Quest list.
 
 ### Saving
 

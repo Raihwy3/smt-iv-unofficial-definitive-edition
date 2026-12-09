@@ -47,7 +47,8 @@ def prepare(stage, stock, port):
                 text = text.replace('KEEP(*(.bootstrap))', 'KEEP(*(.bootstrap*))')
             if path.name == 'build_burroughs.py':
                 text = text.replace("'-DSMT_NATIVE_MENU',", "'-DSMT_NATIVE_MENU', '-DSMT_SD_LOADER',")
-                text = text.replace("'camera_options.c','preferences.c')", "'camera_options.c','preferences.c','sd_loader.c')")
+                text = text.replace("'camera_options.c','preferences.c','champion_quests.c')",
+                                    "'camera_options.c','preferences.c','champion_quests.c','sd_loader.c')")
                 text = text.replace("'-o', str(obj), str(ROOT / 'native/cstick.S')",
                                     "'--defsym','SMT_SD_LOADER=1','-o', str(obj), str(ROOT / 'native/cstick.S')")
                 text = text.replace('report = dict(runtime_assets=runtime,',

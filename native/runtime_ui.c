@@ -5,7 +5,7 @@
 #include <stddef.h>
 typedef struct { void *layout,*camp,*camp_source,*title,*title_source; } RuntimeUI;
 #define UI ((volatile RuntimeUI *)0x4effd0)
-_Static_assert(0x4effd0+sizeof(RuntimeUI)<=0x4f0000,"Runtime UI state exceeds writable tail");
+_Static_assert(0x4effd0+sizeof(RuntimeUI)<=0x4effe4,"Runtime UI state overlaps Champion Quest state");
 extern void *smt_native_table(unsigned,unsigned);
 extern void *smt_native_layout(unsigned,unsigned);
 extern void smt_game_sprite(unsigned,unsigned,unsigned,int,int,unsigned);

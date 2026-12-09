@@ -209,7 +209,8 @@ __attribute__((noinline)) int smt_saveload_draw_hook(void) {
     U p = SAVE_PAGE < SAVE_PAGES ? SAVE_PAGE : 0u;
     char label[10] = "Page 1/5";
     label[5] = (char)('1' + p);
-    int x = 312 - smt_game_text_width(label, 2);
+    int x = 311 - smt_game_text_width(label, 2);
     smt_game_text(2, 0xffffffffu, label, (float)x, 2.f, 0.f, 0.f, 1.f);
+    smt_game_text(2, 0xffffffffu, label, (float)(x + 1), 2.f, 0.f, 0.f, 1.f);
     return res;
 }
