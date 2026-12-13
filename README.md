@@ -134,4 +134,10 @@ Project code is available under the [MIT license](LICENSE).
 
 ## AI Disclosure
 
-This project was developed with AI assistance for reverse engineering, ARM/C patch implementation, automated emulation testing, and documentation, directed and tested on real hardware by me. Ű~Ű
+This project was developed with AI assistance for reverse engineering, ARM/C patch implementation, automated emulation testing, and documentation, directed and tested on real hardware by me. //Ű~Ű//
+
+## Support my work
+
+If you enjoy my ports and mods and would like to support my future projects, you can now do so through Ko-fi! Donations are 100% optional, and my projects will remain freely available til the end of the world.
+
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/raihwy3)
